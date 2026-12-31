@@ -93,6 +93,50 @@ textarea{height:clamp(105px,20vh,155px);resize:vertical;line-height:1.6}
 @media(max-height:425px){#begin{top:79%}#dedication{margin-top:9px;font-size:13px}#light{font-size:15px}#message{padding-top:51px}}
 @media(max-height:330px){#dedication{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+#characters{gap:10px}
+#characters button{width:min(92px,30%);height:auto;aspect-ratio:1}
+#characters canvas{width:100%;height:auto}
+#custom{color:#973446;font-size:15px;align-content:center;gap:5px;border-style:dashed!important}
+#custom svg{width:28px;height:28px}
+#custom:has(canvas:not([hidden])){border-style:solid!important}
+#adjust{display:block;margin:-3px auto 12px;font-size:16px;color:#a63346;text-decoration:underline}
+#studio{padding:18px;letter-spacing:0;text-align:center}
+#studio h2{margin:0 0 12px;font-size:22px}
+#studio button{font-size:16px;letter-spacing:0;min-width:0;padding:0 10px}
+#studio .row{gap:12px;margin:14px 0 10px;flex-wrap:wrap}
+#studio .row button{flex:1;min-height:42px}
+#studio button:disabled{opacity:.5;cursor:wait}
+#studio input{accent-color:#bb334b}
+#studioNote,#photoError{font-size:14px;color:#75433e;margin:8px 0}
+#photoError{color:#ab1c33}
+#crop{width:min(100%,38vh,306px);height:auto;touch-action:none;cursor:grab;margin:auto;image-rendering:auto;background:#222543;border-radius:6px}
+#crop:active{cursor:grabbing}
+#zoom{padding:0;height:32px;margin:0;flex:1;min-width:0}
+#zoomRow label{white-space:nowrap}
+#zoomRow{display:flex;gap:10px;align-items:center;margin:8px 0 0}
+#zoomRow button{color:#a63346;height:40px}
+#zoomRow svg{width:22px;height:22px}
+#portraitStage{background:#163557;position:sticky;top:-18px;z-index:1;border-radius:5px;overflow:hidden}
+#portraitPreview{width:min(100%,30vh,230px);height:auto;margin:auto}
+#options{display:grid;grid-template-columns:1fr 1fr;text-align:left;gap:10px;margin:12px 0}
+#options select{width:100%;color:#442336;background:#fffaf2;border:1px solid #bc8268;font:16px system-ui;min-height:40px;border-radius:4px;margin-top:4px;padding:4px}
+#options label:has(input){display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;background:#ffe5c5;border-radius:4px}
+#options input{width:19px;height:19px;margin:0}
+#colors{display:flex;gap:8px}
+#colors label{flex:1;display:grid;justify-items:center}
+#colors input{width:100%;height:40px;padding:2px;cursor:pointer}
+#photoSources button{display:flex;align-items:center;justify-content:center;gap:5px}
+#studio .icon,#custom .icon{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;shape-rendering:auto}
+@media(max-height:650px){
+ #portraitPreview{width:min(21vh,130px)}
+ #options{gap:5px;margin:6px 0}
+ #studio .row{margin:8px 0}
+ #studio h2{margin:0 0 6px}
+ #studioNote{font-size:13px;margin:6px 0}
+ #crop{width:min(100%,34vh)}
+}
+@media(max-height:480px){#portraitStage{position:static}}
+@media(max-width:365px){#studio{padding:12px}#studio .row{gap:8px}#studio button{padding:0 5px}#custom{font-size:13px}}
 </style>
 </head>
 <body>
@@ -151,7 +195,12 @@ textarea{height:clamp(105px,20vh,155px);resize:vertical;line-height:1.6}
   <div id="characters" role="group" aria-label="选择送信人">
    <button type="button" aria-label="红帽女孩" aria-pressed="true"><canvas width="64" height="64"></canvas></button>
    <button type="button" aria-label="蓝帽男孩" aria-pressed="false"><canvas width="64" height="64"></canvas></button>
+   <button type="button" id="custom" aria-label="照片定制" aria-pressed="false">
+    <svg class="icon" aria-hidden="true"><use href="#cameraIcon"/></svg><span>照片定制</span>
+    <canvas id="mini" width="64" height="64" hidden></canvas>
+   </button>
   </div>
+  <button type="button" id="adjust" hidden>调整形象 / 换照片</button>
   <div class="fields">
    <label>写给<input id="to" maxlength="12" required placeholder="收信人"></label>
    <label>署名<input id="from" maxlength="12" required placeholder="你的名字"></label>
@@ -161,6 +210,40 @@ textarea{height:clamp(105px,20vh,155px);resize:vertical;line-height:1.6}
   <div class="row"><button class="minor" type="submit">预览贺卡</button><button class="action" id="save" type="submit">下载贺卡</button></div>
   <p id="note">保存为独立网页，把文件发给朋友，用浏览器打开。</p>
  </form>
+</dialog>
+<dialog id="studio" aria-labelledby="studioTitle">
+ <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+  <symbol id="cameraIcon" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+ </svg>
+ <h2 id="studioTitle">照片定制</h2>
+ <div id="portraitStage"><canvas id="portraitPreview" width="88" height="80" aria-label="像素人物预览"></canvas></div>
+ <div id="alignment" hidden>
+  <canvas id="crop" width="512" height="512" tabindex="0" aria-label="移动照片，对齐脸部与双眼"></canvas>
+  <div id="zoomRow"><label for="zoom">缩放</label><input id="zoom" type="range" min="0.4" max="8" step="0.01" value="1"><button id="recenter" title="重置位置" aria-label="重置位置"><svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 9 9 9.7 9.7 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg></button></div>
+ </div>
+ <div id="tune" hidden>
+  <div id="options">
+   <label>发型<select id="styleHair"><option value="short">短发</option><option value="bob">齐肩发</option><option value="long">长发</option><option value="curly">卷发</option><option value="pony">马尾</option></select></label>
+   <label>脸型<select id="shapeFace"><option value="oval">鹅蛋脸</option><option value="round">圆脸</option><option value="square">方脸</option><option value="slim">瓜子脸</option></select></label>
+   <label><input type="checkbox" id="glasses">眼镜</label>
+   <label><input type="checkbox" id="hat">冬帽</label>
+  </div>
+  <div id="colors">
+   <label>肤色<input id="skin" type="color"></label>
+   <label>发色<input id="hair" type="color"></label>
+   <label>冬装<input id="coat" type="color"></label>
+   <label>围巾<input id="wrap" type="color"></label>
+  </div>
+ </div>
+ <p id="studioNote">选择正面照，照片仅在本机处理</p>
+ <p id="photoError" role="alert" hidden></p>
+ <input type="file" id="album" accept="image/*" hidden>
+ <input type="file" id="camera" accept="image/*" capture="user" hidden>
+ <div class="row" id="photoSources">
+  <button class="minor" id="choose"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>选照片</span></button>
+  <button class="minor" id="shoot"><svg class="icon"><use href="#cameraIcon"/></svg>拍照</button>
+ </div>
+ <div class="row"><button class="minor" id="backPhoto">取消</button><button id="applyPhoto" class="action" hidden>生成形象</button></div>
 </dialog>
 <div id="toast" role="status" hidden></div>
 <script id="cardData" type="application/json">{"to":"亲爱的你","from":"想念你的朋友","text":"想把新年的第一场烟花送给你。\n愿你在新的一年里，有人陪你吃热乎的饭，听你讲没头没尾的小事。也愿我们说了好久的那句「改天见」，今年都能换成「我到啦」。","avatar":0}</script>
@@ -504,12 +587,24 @@ function title(t){
   for(const d of [-1,1])heart(mid+d*sides,subtitle, W>186?2:1);
 }
 // 红帽、蓝帽共用骨架。手套、围巾、衣襟按像素单独绘制。
+function tint(hex,amount){
+  const value=parseInt(hex.slice(1),16);
+  const channel=shift=>{
+    const base=(value>>shift)&255;
+    return round(base+(amount<0?base:255-base)*amount).toString(16).padStart(2,'0');
+  };
+  return '#'+channel(16)+channel(8)+channel(0);
+}
 function character(target,x,y,scale,avatar,t,lit=false,preview=false){
   const prev=art;art=target;art.save();art.translate(round(x),round(y));art.scale(scale,scale);
   const ink='#271833', shadow='#48233b',cream='#fff3cd', boot='#502b3c';
-  const c=avatar?['#243980','#3466bf','#509ef2','#87d9f9']:['#9b253e','#df3043','#fa5149','#ff8762'];
-  const scarf=avatar?['#de5a24','#ff9e34','#ffe080']:['#ad3448','#ffb233','#ffdd69'];
-  const hair=avatar?'#3f2333':'#542737', edge=avatar?'#733a30':'#91403a';
+  const custom=typeof avatar==='object' && avatar;
+  const c=custom?[tint(custom.coat,-.38),custom.coat,tint(custom.coat,.21),tint(custom.coat,.48)]:
+    avatar?['#243980','#3466bf','#509ef2','#87d9f9']:['#9b253e','#df3043','#fa5149','#ff8762'];
+  const scarf=custom?[tint(custom.wrap,-.32),custom.wrap,tint(custom.wrap,.35)]:
+    avatar?['#de5a24','#ff9e34','#ffe080']:['#ad3448','#ffb233','#ffdd69'];
+  const hair=custom?custom.hair:avatar?'#3f2333':'#542737';
+  const edge=custom?tint(hair,.23):avatar?'#733a30':'#91403a';
   const bob=round(sin(t*3)*.7);
   function rounded(col,x,y,w,h,r=1){
     box(col,x+r,y,w-2*r,h);box(col,x,y+r,w,h-2*r);
@@ -521,7 +616,25 @@ function character(target,x,y,scale,avatar,t,lit=false,preview=false){
     box('#aa6156',d*6-3,-5,6,1);box(cream,d*6-3,-7,6,2);
   }
   art.translate(0,bob);
-  if(!avatar){
+  // 后发层跟随身体起伏，始终位于围巾和手臂之后。
+  if(custom){
+    const length={short:0,bob:16,long:28,curly:21,pony:0}[custom.styleHair];
+    if(length)for(const d of [-1,1]){
+      rounded(ink,d*12-5,-39,10,length,3);
+      rounded(hair,d*12-4,-38,8,length-2,2);
+      box(edge,d*14,-35,1,length-7);
+      if(custom.styleHair==='curly')for(let i=0;i<3;i++){
+        oval(ink,d*15,-36+i*6,4,4);oval(hair,d*15,-36+i*6,3,3);
+        box(edge,d*15-1,-38+i*6,2,1);
+      }
+    }
+    if(custom.styleHair==='pony'){
+      const sway=round(sin(t*3.5)*1.4);
+      oval(ink,-15,-43,7,8);oval(hair,-15,-43,6,7);
+      oval(ink,-18+sway,-35,5,8);oval(hair,-18+sway,-35,4,7);
+      box(edge,-20+sway,-39,2,6);box(scarf[1],-17,-48,4,5);
+    }
+  }else if(!avatar){
     for(const d of [-1,1]){
       rounded(ink,d*12-5,-37,10,25,2);rounded(hair,d*12-4,-37,8,23,2);
       box(edge,d*13,-30,2,10);box(hair,d*16,-21,2,5);
@@ -552,11 +665,25 @@ function character(target,x,y,scale,avatar,t,lit=false,preview=false){
   box(c[3],17,-24,4,2);box(c[0],16,-20,5,2);
   // 脸颊、发梢和帽檐。
   rounded(ink,-15,-48,30,24,4);rounded(hair,-14,-47,28,22,4);
-  rounded(ink,-12,-42,25,19,4);rounded('#f3a074',-11,-41,23,17,3);
-  rounded('#ffdaa2',-10,-39,22,14,3);
-  box('#ffe6b6',-7,-36,17,8);
+  if(custom){
+    const radius={oval:11,round:13,square:12,slim:10}[custom.shapeFace];
+    const depth={oval:3,round:4,square:1,slim:5}[custom.shapeFace];
+    const skinShade=tint(custom.skin,-.17);
+    for(let row=0;row<18;row++){
+      const r=radius-max(0,3-row,round(depth*max(0,row-10)/6));
+      box(ink,-r-1,row-42,2*r+3);
+      box(skinShade,-r,row-42,2*r+1);
+      box(custom.skin,1-r,row-42,2*r-1);
+    }
+    box(tint(custom.skin,.2),-1,-31,2,1);
+  }else{
+    rounded(ink,-12,-42,25,19,4);rounded('#f3a074',-11,-41,23,17,3);
+    rounded('#ffdaa2',-10,-39,22,14,3);
+    box('#ffe6b6',-7,-36,17,8);
+  }
   for(const d of [-1,1]){
-    box('#ff946f',d*8-1,-30,4,2);box('#ffb18a',d*8-2,-29,1,1);
+    if(custom)box('#ed826b',d*8-1,-29,3,2);
+    else {box('#ff946f',d*8-1,-30,4,2);box('#ffb18a',d*8-2,-29,1,1)}
     const blink=t%4.5>4.29;
     if(blink||lit){
       box(ink,d*5-1,-32,4,1);if(lit)box(ink,d*5,-33,2,1);
@@ -566,7 +693,34 @@ function character(target,x,y,scale,avatar,t,lit=false,preview=false){
     }
   }
   box('#a24340',0,-28,3,1);if(lit)box('#ea6954',1,-27,1,1);
-  for(let i=0;i<6;i++){
+  if(custom){
+    if(custom.glasses){
+      for(const d of [-1,1]){
+        const left=d*5-3;
+        box(ink,left,-36,9);box(ink,left,-29,9);
+        box(ink,left-1,-35,1,6);box(ink,left+9,-35,1,6);
+        box(cream,left,-35,2);box(ink,d*11,-34,2);
+      }
+      box(ink,0,-34,3);
+    }
+    rounded(ink,-16,-52,32,13,4);rounded(hair,-15,-51,30,12,4);
+    rounded(ink,-12,-55,24,8,3);rounded(hair,-11,-54,22,10,3);
+    if(custom.styleHair==='curly'){
+      for(let i=-2;i<=2;i++){
+        const top=-52+abs(i)*2;
+        oval(ink,i*6,top,5,5);oval(hair,i*6,top+1,4,5);box(edge,i*6-2,top-2,3);
+      }
+    }else{
+      box(edge,-9,-51,7,2);box(edge,0,-51,3);box(edge,-12,-49,3,2);
+      if(custom.styleHair==='short'){box(ink,-4,-57,4,3);box(hair,-3,-56,2,5)}
+    }
+    const bangs={short:[7,5,6,4,5,7],bob:[7,7,7,7,7,7],long:[9,6,4,3,5,8],
+      pony:[8,7,5,4,3,7],curly:[8,6,7,6,7,8]}[custom.styleHair];
+    bangs.forEach((length,i)=>{
+      const x=i*4-12;
+      box(ink,x,-43,4,length);box(hair,x,-44,4,length);box(edge,x+1,-44,1,length-2);
+    });
+  }else for(let i=0;i<6;i++){
     const dx=-12+i*4,dh=[9,7,5,3,6,8][i]+(avatar?i%2:0);
     box(ink,dx,-43,4,dh);box(hair,dx,-43,4,dh-1);box(edge,dx+1,-42,1,dh-2);
   }
@@ -575,6 +729,7 @@ function character(target,x,y,scale,avatar,t,lit=false,preview=false){
   for(let i=-8;i<9;i+=5)box(cream,i,-26,2,4);
   rounded(ink,-9,-24,7,11);box(scarf[1],-8,-24,5,10);box(cream,-8,-18,5,2);
   box(ink,-8,-14,1,2);box(ink,-4,-14,1,2);
+  if(custom&&!custom.hat){art.restore();art=prev;return}
   rounded(ink,-15,-53,30,15,4);rounded(c[0],-14,-52,28,13,4);
   rounded(c[1],-14,-52,25,11,3);rounded(c[2],-11,-52,17,11,2);
   box(c[3],-9,-51,8,1);box(c[3],-11,-50,3,4);
@@ -698,6 +853,244 @@ function fit(){
   landscape();
 }
 
+// 像素角色只保留造型参数，照片和裁剪框只在本次编辑期间存在。
+const photoStudio=(()=>{
+  const dialog=$('studio'),crop=$('crop'),zoom=$('zoom');
+  const pen=crop.getContext('2d'),sample=document.createElement('canvas');
+  sample.width=sample.height=128;
+  const raster=sample.getContext('2d',{willReadFrequently:true});
+  const fields=['styleHair','shapeFace','glasses','hat','skin','hair','coat','wrap'];
+  const example={styleHair:'bob',shapeFace:'oval',glasses:false,hat:false,
+    skin:'#f9be94',hair:'#562b38',coat:'#e0494f',wrap:'#ffc451'};
+  let source=null,stage='start',revision=0,x=256,y=256;
+  const pointers=new Map();
+  const clamp=(v,lo,hi)=>max(lo,min(v,hi));
+  const hex=rgb=>'#'+rgb.map(v=>round(v).toString(16).padStart(2,'0')).join('');
+  const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+  function analyze(){
+    // 取样区域与 512 像素参考框同心，使用通道中位数过滤眼睛、阴影和高光。
+    const data=raster.getImageData(0,0,128,128).data;
+    const pixel=(i,j)=>{
+      const p=(j*128+i)*4;
+      return data[p+3]>128?[data[p],data[p+1],data[p+2]]:null;
+    };
+    function area(x1,x2,y1,y2){
+      const points=[];
+      for(let j=y1;j<=y2;j++)for(let i=x1;i<=x2;i++){
+        const rgb=pixel(i,j);
+        if(rgb)points.push(rgb);
+      }
+      return points;
+    }
+    const median=list=>[0,1,2].map(c=>list.map(rgb=>rgb[c]).sort((a,b)=>a-b)[floor(list.length/2)]);
+    const cheeks=[...area(48,57,60,68),...area(71,80,60,68),...area(59,69,43,47)];
+    if(cheeks.length<165||!pixel(64,84)||!pixel(64,30))return null;
+    const skin=median(cheeks);
+    const top=area(52,76,18,29);
+    const hairSamples=top.filter(c=>dist(c,skin)>45);
+    const hair=median(hairSamples.length>40?hairSamples:top.length?top:area(60,68,30,36));
+    const shoulders=[...area(36,51,108,122),...area(77,92,108,122)];
+    const coat=shoulders.length>95?hex(median(shoulders)):example.coat;
+    // 从面颊和下颌横向扫描，以连续三个异色点作为轮廓边界。
+    function width(row){
+      let total=0;
+      for(const d of [-1,1]){
+        let outside=0,r=6;
+        for(;r<=33;r++){
+          const c=pixel(64+d*r,row);
+          outside=c&&dist(c,skin)<78?0:outside+1;
+          if(outside===3)break;
+        }
+        total+=r-outside;
+      }
+      return total;
+    }
+    const jaw=(width(79)+width(81))/2,face=(width(62)+width(65))/2;
+    const ratio=jaw/max(1,face);
+    const shapeFace=ratio<.59?'slim':ratio>.89?'square':face>=51?'round':'oval';
+    // 估计两侧头发延伸的长度、对称性与轮廓起伏。
+    const isHair=c=>dist(c,hair)<68&&dist(c,hair)<dist(c,skin);
+    function density(i,j){
+      const list=area(i,i+12,j,j+10);
+      return list.filter(isHair).length/143;
+    }
+    const left=density(26,73),right=density(90,73);
+    const lower=density(27,92)+density(89,92);
+    let changes=0;
+    for(const d of [-1,1]){
+      let prev=0;
+      for(let row=34;row<=76;row+=3){
+        let end=0;
+        for(let k=22;k<=44;k++){
+          const c=pixel(64+d*k,row);
+          if(c&&isHair(c))end=k;
+        }
+        if(prev&&end&&abs(prev-end)>3)changes++;
+        prev=end;
+      }
+    }
+    const styleHair=abs(left-right)>.52?'pony':changes>=6?'curly':
+      lower>.52?'long':left+right>.43?'bob':'short';
+    return {styleHair,shapeFace,skin:hex(skin),hair:hex(hair),coat,
+      wrap:parseInt(coat.slice(1,3),16)>180?'#ffbc46':'#ed5653',glasses:false,hat:false};
+  }
+  function drawCrop(){
+    if(!source)return;
+    const scale=512*Number(zoom.value)/min(source.width,source.height);
+    const w=source.width*scale,h=source.height*scale;
+    x=clamp(x,100-w/2,412+w/2);y=clamp(y,100-h/2,412+h/2);
+    pen.clearRect(0,0,512,512);
+    pen.drawImage(source,x-w/2,y-h/2,w,h);
+    raster.clearRect(0,0,128,128);
+    raster.drawImage(crop,0,0,128,128);
+    pen.save();
+    pen.fillStyle='#10163185';pen.strokeStyle='#fff4cd';pen.lineWidth=3;
+    pen.beginPath();pen.rect(0,0,512,512);pen.moveTo(367,225);
+    pen.ellipse(256,225,111,144,0,0,tau);pen.fill('evenodd');pen.stroke();
+    pen.setLineDash([9,8]);pen.beginPath();pen.moveTo(137,212);pen.lineTo(375,212);pen.stroke();
+    pen.setLineDash([]);
+    for(const eye of [212,300]){
+      pen.beginPath();pen.arc(eye,212,13,0,tau);pen.stroke();
+    }
+    pen.restore();
+    $('photoError').hidden=true;
+  }
+  const point=e=>{
+    const rect=crop.getBoundingClientRect();
+    return [(e.clientX-rect.left)*512/rect.width,(e.clientY-rect.top)*512/rect.height];
+  };
+  function gesture(){
+    const [a,b]=pointers.values();
+    return b?[(a[0]+b[0])/2,(a[1]+b[1])/2,max(1,dist(a,b))]:[...a,1];
+  }
+  crop.onpointerdown=e=>{
+    if(pointers.size>=2)return;
+    crop.setPointerCapture(e.pointerId);pointers.set(e.pointerId,point(e));
+  };
+  crop.onpointermove=e=>{
+    if(!pointers.has(e.pointerId))return;
+    const [px,py,before]=gesture();
+    pointers.set(e.pointerId,point(e));
+    const [nx,ny,after]=gesture();
+    const old=Number(zoom.value);
+    zoom.value=old*after/before;
+    lastZoom=Number(zoom.value);
+    const factor=Number(zoom.value)/old;
+    x=nx+(x-px)*factor;y=ny+(y-py)*factor;
+    drawCrop();
+  };
+  crop.onpointerup=crop.onlostpointercapture=crop.onpointercancel=e=>pointers.delete(e.pointerId);
+  crop.onkeydown=e=>{
+    const move={ArrowUp:[0,-5],ArrowDown:[0,5],ArrowLeft:[-5,0],ArrowRight:[5,0]}[e.key];
+    if(move){e.preventDefault();x+=move[0];y+=move[1];drawCrop()}
+  };
+  let lastZoom=1;
+  zoom.oninput=()=>{
+    const factor=Number(zoom.value)/lastZoom;
+    x=256+(x-256)*factor;y=256+(y-256)*factor;
+    lastZoom=Number(zoom.value);drawCrop();
+  };
+  $('recenter').onclick=()=>{x=y=256;zoom.value=lastZoom=1;drawCrop()};
+  let draft=example;
+  function paint(t){
+    if(!dialog.open||stage==='crop')return;
+    const p=$('portraitPreview').getContext('2d'),prev=art;
+    art=p;
+    box('#192748',0,0,88,80);box('#233862',0,26,88,54);box('#324e78',0,52,88,28);
+    oval('#dcefff',44,80,56,12);oval('#99b9e5',44,72,18,2);
+    for(let i=0;i<27;i++)box('#f8eeda',(i*37)%88,(i*17+t*6)%68,i%3?1:2,1);
+    glint(11,19,'#ffdc99',2);glint(77,11,'#ffdc99',2);
+    character(p,43,71,1,draft,t,false,false);
+    sparkler(71,26+round(sin(t*3)*.7),t,false);
+    art=prev;
+  }
+  function show(next,profile){
+    stage=next;
+    $('alignment').hidden=next!=='crop';
+    $('tune').hidden=next!=='tune';
+    $('portraitStage').hidden=next==='crop';
+    $('studioTitle').textContent={start:'照片定制',crop:'对齐面部',tune:'我的像素小人'}[next];
+    $('studioNote').textContent={start:'选一张正面照，照片仅在本机处理',crop:'拖动或缩放照片，让双眼对准小圆圈',tune:'只保存角色造型，原照片留在本机'}[next];
+    $('choose').querySelector('span').textContent=next==='start'?'选照片':'换照片';
+    $('applyPhoto').hidden=next==='start';
+    $('applyPhoto').textContent=next==='crop'?'生成形象':'使用形象';
+    $('photoError').hidden=true;
+    $('backPhoto').textContent=next==='tune'&&source?'重新对齐':'取消';
+    if(profile){
+      draft={...profile};
+      for(const key of fields){
+        const el=$(key);
+        el[el.type==='checkbox'?'checked':'value']=draft[key];
+      }
+    }
+    dialog.scrollTop=0;
+    paint(0);
+  }
+  for(const key of fields){
+    const el=$(key);
+    el.oninput=()=>{
+      draft[key]=el.type==='checkbox'?el.checked:el.value;
+      paint(0);
+    };
+  }
+  function fail(message){
+    $('photoError').textContent=message;
+    $('photoError').hidden=false;
+  }
+  async function pick(input){
+    const file=input.files[0];
+    input.value='';
+    if(!file)return;
+    const ticket=++revision;
+    const url=URL.createObjectURL(file);
+    $('applyPhoto').disabled=true;
+    $('photoError').hidden=true;
+    try{
+      const image=new Image();
+      image.src=url;
+      await image.decode();
+      if(ticket!==revision||!dialog.open)return;
+      const scale=min(1,2048/max(image.naturalWidth,image.naturalHeight));
+      const canvas=document.createElement('canvas');
+      canvas.width=max(1,round(image.naturalWidth*scale));
+      canvas.height=max(1,round(image.naturalHeight*scale));
+      canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+      source=canvas;
+      show('crop');$('recenter').click();
+    }catch{
+      if(ticket===revision)fail('照片读取失败，请换一张 JPG 或 PNG 照片');
+    }finally{
+      URL.revokeObjectURL(url);
+      if(ticket===revision)$('applyPhoto').disabled=false;
+    }
+  }
+  $('choose').onclick=()=>$('album').click();
+  $('shoot').onclick=()=>$('camera').click();
+  for(const id of ['album','camera'])$(id).onchange=()=>pick($(id));
+  $('backPhoto').onclick=()=>{
+    if(stage==='tune'&&source)show('crop');
+    else dialog.close();
+  };
+  $('applyPhoto').onclick=()=>{
+    if(stage==='crop'){
+      const result=analyze();
+      if(!result)return fail('面部区域超出照片，请重新对齐');
+      show('tune',result);
+    }else if(stage==='tune'){
+      setCustomAvatar({...draft});dialog.close();
+    }
+  };
+  dialog.onclose=()=>{
+    revision++;source=null;pointers.clear();
+    pen.clearRect(0,0,512,512);raster.clearRect(0,0,128,128);
+    $('applyPhoto').disabled=false;
+  };
+  return {paint,open(profile){
+    dialog.showModal();
+    show(profile?'tune':'start',profile||example);
+  }};
+})();
+
 // 状态只有封面、倒数、烟花、待拆信与读信；不依赖网络和本机时钟。
 let card=JSON.parse($('cardData').textContent);
 let state='intro', started=0, previous=0, tick=-1, lastBurst=-1;
@@ -819,6 +1212,7 @@ function draw(time){
   let dt=max(0,clock-started);
   if(state==='count'&&dt>=2.7){enter('show');dt=0}
   if(state==='show'&&dt>=2.75){enter('mail');dt=0}
+  photoStudio.paint(t);
   winterNight(t);
   const compact=W<322,side=min(171,mid*(compact?.86:.74));
   if(state==='intro'||state==='letter'){
@@ -855,18 +1249,36 @@ function draw(time){
   if(state==='mail')box('#180e3745',0,0,W,H);
   shower(state==='letter'?dt:-1);
 }
+let customAvatar=null;
 function selectAvatar(idx){
   activeAvatar=idx;
   portraits.forEach((button,i)=>button.setAttribute('aria-pressed',String(idx===i)));
+  $('adjust').hidden=idx!==2;
+}
+function setCustomAvatar(profile){
+  customAvatar=profile;
+  $('mini').hidden=!profile;
+  for(const element of $('custom').querySelectorAll('span,svg')){
+    element.style.display=profile?'none':'';
+  }
+  if(!profile)return;
+  const mini=$('mini').getContext('2d');
+  mini.clearRect(0,0,64,64);
+  character(mini,31,62,1,profile,0,false,true);
+  selectAvatar(2);
 }
 function openEditor(){
   $('to').value=card.to;$('from').value=card.from;$('text').value=card.text;
-  selectAvatar(card.avatar);$('editor').showModal();
+  setCustomAvatar(typeof card.avatar==='object'?card.avatar:null);
+  if(!customAvatar)selectAvatar(card.avatar);
+  $('editor').showModal();
 }
-portraits.forEach((button,i)=>{
+portraits.slice(0,2).forEach((button,i)=>{
   character(button.firstElementChild.getContext('2d'),31,62,1,i,0,false,true);
   button.onclick=()=>selectAvatar(i);
 });
+$('custom').onclick=()=>customAvatar&&activeAvatar!==2?selectAvatar(2):photoStudio.open(customAvatar);
+$('adjust').onclick=()=>photoStudio.open(customAvatar);
 $('edit').onclick=openEditor;$('write').onclick=openEditor;
 $('close').onclick=()=>$('editor').close();
 $('change').onclick=()=>{$('text').value=wishes[++wishIndex%wishes.length];$('text').setCustomValidity('')};
@@ -891,7 +1303,8 @@ $('form').onsubmit=e=>{
       $(id).setCustomValidity('请填写内容');$(id).reportValidity();return;
     }
   }
-  card={to:$('to').value.trim(),from:$('from').value.trim(),text:$('text').value.trim(),avatar:activeAvatar};
+  card={to:$('to').value.trim(),from:$('from').value.trim(),text:$('text').value.trim(),
+    avatar:activeAvatar===2?customAvatar:activeAvatar};
   $('editor').close();enter('intro');
   if(e.submitter===$('save'))saveCard();
 };
